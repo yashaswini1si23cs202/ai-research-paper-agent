@@ -1,7 +1,7 @@
 import streamlit as st, pandas as pd, plotly.express as px
 import core
 st.set_page_config("AI Research Paper Analysis Agent", "🎓", layout="wide")
-st.markdown("<style>h1,h2,h3{color:#0B2A5B}[data-testid=stSidebar]{background:#F3F6FB}.stButton>button{background:#0B2A5B;color:#fff;border:0}</style>", unsafe_allow_html=True)
+st.markdown("<style>h1,h2,h3{color:#0B2A5B}[data-testid=stSidebar]{background:#F3F6FB}[data-testid=stSidebar] *{color:#0B2A5B !important}.stApp{background:#FFFFFF}.stButton>button{background:#0B2A5B;color:#fff;border:0}</style>", unsafe_allow_html=True)
 PAGES = ["Home", "Research Search", "Agent Execution", "Paper Analysis", "Paper Comparison", "Research Gaps", "Recommendations", "Final Report", "History"]
 ICON = {"Pending": "⏳", "Running": "🔄", "Completed": "✅", "Failed": "❌"}
 ss = st.session_state
