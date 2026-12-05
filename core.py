@@ -14,16 +14,30 @@ def llm(prompt, tries=3):
     if not key:
         raise RuntimeError("GROQ_API_KEY is not set. Add it as an environment variable or hosting secret (see README).")
     from groq import Groq
+    client = Groq(api_key=key)
     for i in range(tries):
         try:
-            r = Groq(api_key=key).chat.completions.create(
-                model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"), temperature=0.2,
+            r = client.chat.completions.create(
+                model=pick_model(client), temperature=0.2,
                 messages=[{"role": "system", "content": "You are a careful academic research assistant. Use only the provided text; never invent facts, papers or numbers. Write 'Not stated' when information is missing."},
                           {"role": "user", "content": prompt}])
             return r.choices[0].message.content
         except Exception:
             if i == tries - 1: raise
             time.sleep(2 * (i + 1))
+
+_M = None
+def pick_model(client):
+    """Use GROQ_MODEL if set; otherwise choose from the models your key can actually access."""
+    global _M
+    if os.getenv("GROQ_MODEL"): return os.getenv("GROQ_MODEL")
+    if _M: return _M
+    ids = [m.id for m in client.models.list().data]
+    for p in ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant", "qwen/qwen3-32b"]:
+        if p in ids: _M = p; return p
+    ok = [i for i in ids if not any(b in i.lower() for b in ("whisper", "guard", "tts", "orpheus", "playai", "embed"))]
+    if not ok: raise RuntimeError("No usable Groq chat model is available for this API key.")
+    _M = ok[0]; return _M
 
 def jllm(prompt):
     t = llm(prompt + "\nReturn ONLY valid JSON, no markdown.")
